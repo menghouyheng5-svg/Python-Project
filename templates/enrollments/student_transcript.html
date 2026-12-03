@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Transcript · {{ student.student_id }}{% endblock %}
+
+{% block content %}
+<ol class="crumbs">
+    <li><a href="{% url 'home' %}">Dashboard</a></li>
+    <li><a href="{% url 'students:student_detail' student.id %}">{{ student.student_id }}</a></li>
+    <li aria-current="page">Transcript</li>
+</ol>
+
+<div class="page-head">
+    <div>
+        <h1>Student Academic Transcript <span class="text-muted fw-normal">/ ព្រឹត្តិបត្រពិន្ទុ</span></h1>
+    </div>
+    <div class="page-actions">
+        <button onclick="window.print()" class="btn btn-primary"><i class="bi bi-printer"></i> Print Transcript</button>
+        <a href="{% url 'students:student_detail' student.id %}" class="btn btn-secondary">Back to Student Profile</a>
+    </div>
+</div>
+
+<section class="panel mb-4">
+    <div class="transcript-head">
+        {% include "partials/_avatar.html" with student=student size="lg" %}
+        <div style="min-width:0">
+            <h2 class="h4 text-primary mb-0">{{ student.khmer_name|default:student.user.get_full_name }}</h2>
+            {% if student.khmer_name and student.user.get_full_name %}<div class="text-muted">{{ student.user.get_full_name }}</div>{% endif %}
+            <div class="d-flex flex-wrap gap-2 align-items-center mt-1"><span class="mono fw-semibold">ID: {{ student.student_id }}</span>
+                {% if student.is_active %}{% include "partials/_pill.html" with status="ACTIVE" label="Active" %}{% else %}{% include "partials/_pill.html" with status="INACTIVE" label="Inactive" %}{% endif %}
+            </div>
+        </div>
+        <div class="transcript-stats">
+            <div><b>{{ student.gpa }}</b><span>Cumulative GPA</span></div>
+            <div><b>{{ enrollments.count }}</b><span>Total Courses</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="panel panel-flush">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Course Code</th><th>Course Title</th><th class="ctr">Credits</th><th class="ctr">Score</th><th class="ctr">Grade</th><th>Status</th><th>Semester</th></tr></thead>
+            <tbody>
+                {% for enrollment in enrollments %}
+                <tr>
+                    <td><strong class="mono">{{ enrollment.course.code }}</strong></td>
+                    <td>{{ enrollment.course.title }}</td>
+                    <td class="ctr mono">{{ enrollment.course.credits }}</td>
+                    <td class="ctr mono">{% if enrollment.score %}{{ enrollment.score }}{% else %}<span class="text-muted">N/A</span>{% endif %}</td>
+                    <td class="ctr">{% if enrollment.grade %}<span class="grade-chip">{{ enrollment.grade }}</span>{% else %}<span class="text-muted">N/A</span>{% endif %}</td>
+                    <td>{% include "partials/_pill.html" with status=enrollment.status label=enrollment.get_status_display %}</td>
+                    <td class="mono">{{ enrollment.enrollment_date|date:"Y-m" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7"><div class="empty"><i class="bi bi-journal"></i><h3>No courses taken yet</h3></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<p class="text-muted small mt-4">
+    <strong>Transcript Generated:</strong> {{ "now"|date:"Y-m-d H:i" }}<br>
+    <strong>Student Email:</strong> {{ student.user.email }}<br>
+    <strong>Enrollment Date:</strong> {{ student.enrollment_date|date:"Y-m-d" }}
+</p>
+{% endblock %}

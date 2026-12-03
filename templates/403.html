@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}403 Access denied{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-code">403</div>
+    <h1 class="h3 mt-2">ការអនុញ្ញាតត្រូវបានបដិសេធ</h1>
+    <p class="fw-semibold text-muted">Access denied</p>
+    <p class="text-muted">{{ exception|default:"អ្នកមិនមានសិទ្ធិគ្រប់គ្រាន់ដើម្បីចូលមើល កែប្រែ ឬលុបទិន្នន័យនេះឡើយ។ ប្រសិនបើអ្នកជានិស្សិត អ្នកអាចមើលនិងកែប្រែបានតែប្រវត្តិរូបផ្ទាល់ខ្លួនរបស់អ្នកប៉ុណ្ណោះ។" }}</p>
+    <p class="small text-muted mb-4">You do not have permission to access, edit or delete this record. Student accounts can only manage their own profile.</p>
+    <div class="d-flex justify-content-center flex-wrap gap-2">
+        {% if user.is_authenticated and user.student %}
+        <a href="{% url 'students:student_detail' user.student.pk %}" class="btn btn-primary"><i class="bi bi-person-badge"></i> ទៅកាន់ប្រវត្តិរូបខ្ញុំ (My profile)</a>
+        {% endif %}
+        <a href="{% url 'home' %}" class="btn btn-secondary"><i class="bi bi-house"></i> ទំព័រដើម (Home)</a>
+    </div>
+</div>
+{% endblock %}

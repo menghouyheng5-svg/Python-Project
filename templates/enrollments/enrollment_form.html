@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if form.instance.pk %}Edit Enrollment{% else %}Add New Enrollment{% endif %}{% endblock %}
+
+{% block extra_css %}
+<!-- Tom Select CSS for Searchable Dropdowns (theme overrides live in app.css) -->
+<link rel="stylesheet" href="{% static 'css/tom-select.bootstrap5.min.css' %}">
+{% endblock %}
+
+{% block content %}
+<ol class="crumbs">
+    <li><a href="{% url 'home' %}">Dashboard</a></li>
+    <li><a href="{% url 'enrollments:enrollment_list' %}">Enrollments</a></li>
+    <li aria-current="page">{% if form.instance.pk %}Edit{% else %}Create{% endif %}</li>
+</ol>
+
+<div class="page-head">
+    <div>
+        <h1>{% if form.instance.pk %}Edit enrollment: {{ form.instance.student.student_id }} - {{ form.instance.course.code }}{% else %}Add new enrollment <span class="text-muted fw-normal">/ ចុះឈ្មោះមុខវិជ្ជា</span>{% endif %}</h1>
+        <p>ជ្រើសរើសនិស្សិត និងមុខវិជ្ជាដោយងាយស្រួលតាមរយៈការវាយស្វែងរក (Searchable Dropdown)</p>
+    </div>
+</div>
+
+<form method="post" novalidate style="max-width: 760px">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger">{% for error in form.non_field_errors %}<div><i class="bi bi-exclamation-triangle-fill me-1"></i>{{ error }}</div>{% endfor %}</div>
+    {% endif %}
+    <section class="panel">
+        <div class="panel-body stack">
+            <div class="field {% if form.student.errors %}has-error{% endif %}">
+                <label for="id_student" class="form-label"><i class="bi bi-person me-1"></i>និស្សិត (Student) <span class="req" aria-hidden="true">*</span></label>
+                {{ form.student }}
+                {% if form.student.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i><span>{{ form.student.errors.0 }}</span></div>{% endif %}
+                <div class="search-hint"><strong>គន្លឹះ៖</strong> វាយបញ្ចូលអត្តលេខ (ID ឧ. STU1001), ឈ្មោះខ្មែរ (ឧ. សុខ), ឬឈ្មោះឡាតាំង ដើម្បីស្វែងរកភ្លាមៗ</div>
+            </div>
+            <div class="field {% if form.course.errors %}has-error{% endif %}">
+                <label for="id_course" class="form-label"><i class="bi bi-journal-bookmark me-1"></i>មុខវិជ្ជា (Course) <span class="req" aria-hidden="true">*</span></label>
+                {{ form.course }}
+                {% if form.course.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i><span>{{ form.course.errors.0 }}</span></div>{% endif %}
+                <div class="search-hint"><strong>គន្លឹះ៖</strong> វាយបញ្ចូលកូដមុខវិជ្ជា (ឧ. IT-101), ឈ្មោះមុខវិជ្ជា (ឧ. Python, Database), ឬឈ្មោះសាស្រ្តាចារ្យ</div>
+            </div>
+            <div class="field {% if form.status.errors %}has-error{% endif %}">
+                <label for="id_status" class="form-label"><i class="bi bi-flag me-1"></i>ស្ថានភាព (Enrollment Status)</label>
+                {{ form.status }}
+                {% if form.status.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i><span>{{ form.status.errors.0 }}</span></div>{% endif %}
+            </div>
+        </div>
+    </section>
+    <div class="form-actions mt-4">
+        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check2-circle"></i> រក្សាទុក (Save Enrollment)</button>
+        <a href="{% url 'enrollments:enrollment_list' %}" class="btn btn-secondary btn-lg">បោះបង់ (Cancel)</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Tom Select JS for Instant Searchable Dropdowns -->
+<script src="{% static 'js/tom-select.complete.min.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize Searchable Student Dropdown
+        const studentSelect = document.getElementById('id_student');
+        if (studentSelect) {
+            new TomSelect('#id_student', {
+                create: false,
+                maxOptions: 1000,
+                placeholder: '🔍 វាយអត្តលេខ, ឈ្មោះខ្មែរ ឬអង់គ្លេស...',
+                allowEmptyOption: true,
+                sortField: { field: 'text', direction: 'asc' },
+                render: {
+                    no_results: function (data, escape) {
+                        return '<div class="no-results p-2 text-muted">⚠️ រកមិនឃើញនិស្សិតឈ្មោះ "' + escape(data.input) + '" ឡើយ</div>';
+                    }
+                }
+            });
+        }
+        // Initialize Searchable Course Dropdown
+        const courseSelect = document.getElementById('id_course');
+        if (courseSelect) {
+            new TomSelect('#id_course', {
+                create: false,
+                maxOptions: 500,
+                placeholder: '🔍 វាយកូដមុខវិជ្ជា, ឈ្មោះមុខវិជ្ជា ឬសាស្រ្តាចារ្យ...',
+                allowEmptyOption: true,
+                sortField: { field: 'text', direction: 'asc' },
+                render: {
+                    no_results: function (data, escape) {
+                        return '<div class="no-results p-2 text-muted">⚠️ រកមិនឃើញមុខវិជ្ជា "' + escape(data.input) + '" ឡើយ</div>';
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

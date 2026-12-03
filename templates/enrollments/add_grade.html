@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Add grade{% endblock %}
+
+{% block content %}
+<ol class="crumbs">
+    <li><a href="{% url 'home' %}">Dashboard</a></li>
+    <li><a href="{% url 'enrollments:enrollment_list' %}">Enrollments</a></li>
+    <li><a href="{% url 'enrollments:enrollment_detail' enrollment.id %}">{{ enrollment.student.student_id }} · {{ enrollment.course.code }}</a></li>
+    <li aria-current="page">Grade</li>
+</ol>
+<div class="page-head">
+    <div>
+        <h1>Add Grade - {{ enrollment.student.user.get_full_name|default:enrollment.student.get_primary_name }}</h1>
+        <p>{{ enrollment.course.code }} - {{ enrollment.course.title }}</p>
+    </div>
+</div>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="panel">
+                <div class="panel-head"><h2>Grade entry</h2></div>
+                <div class="panel-body">
+                    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">{% include "partials/_field.html" with field=form.score %}</div>
+                        <div class="col-md-6">{% include "partials/_field.html" with field=form.attendance_percentage %}</div>
+                        <div class="col-12">{% include "partials/_field.html" with field=form.notes %}</div>
+                    </div>
+                </div>
+            </section>
+            <div class="form-actions mt-4">
+                <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check2-circle"></i> Submit Grade</button>
+                <a href="{% url 'enrollments:enrollment_detail' enrollment.id %}" class="btn btn-secondary btn-lg">Cancel</a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <section class="panel">
+                <div class="panel-head"><h2>Current information</h2></div>
+                <dl class="kv panel-body">
+                    <div><dt><strong>Current Score:</strong></dt><dd>{{ enrollment.score|default:"Not set" }}</dd></div>
+                    <div><dt><strong>Current Grade:</strong></dt><dd>{{ enrollment.grade|default:"Not set" }}</dd></div>
+                    <div><dt><strong>Current Attendance:</strong></dt><dd>{{ enrollment.attendance_percentage|default:"Not set" }}%</dd></div>
+                    <div><dt><strong>Status:</strong></dt><dd>{% include "partials/_pill.html" with status=enrollment.status label=enrollment.get_status_display %}</dd></div>
+                </dl>
+            </section>
+        </div>
+    </div>
+</form>
+{% endblock %}

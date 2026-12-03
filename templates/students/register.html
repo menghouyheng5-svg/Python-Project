@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Student registration{% endblock %}
+
+{% block content %}
+<div style="max-width: 860px; margin: 0 auto;">
+    <div class="page-head">
+        <div>
+            <h1>Student registration</h1>
+            <p>Create a student account to browse courses, follow grades and view your transcript.</p>
+        </div>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger mb-4">
+            <strong>Please correct the following errors:</strong>
+            <ul class="mt-1">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+
+        <section class="panel form-section">
+            <div class="panel-head"><div class="form-section-title"><i class="bi bi-key"></i><h2>1. Account</h2></div></div>
+            <div class="panel-body"><div class="row g-3">
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.username label="Username" required=True %}</div>
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.email label="Email address" required=True %}</div>
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.password1 label="Password" required=True %}</div>
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.password2 label="Confirm password" required=True %}</div>
+            </div></div>
+        </section>
+
+        <section class="panel form-section">
+            <div class="panel-head"><div class="form-section-title"><i class="bi bi-mortarboard"></i><h2>2. Student profile</h2></div></div>
+            <div class="panel-body"><div class="row g-3">
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.student_id label="Student ID" required=True %}</div>
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.khmer_name label="ឈ្មោះខ្មែរ (Khmer name, primary)" %}</div>
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.first_name label="First name (Latin)" required=True %}</div>
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.last_name label="Last name (Latin)" required=True %}</div>
+                <div class="col-md-4">{% include "partials/_field.html" with field=form.date_of_birth label="Date of birth" required=True %}</div>
+                <div class="col-md-4">{% include "partials/_field.html" with field=form.gender label="Gender" required=True %}</div>
+                <div class="col-md-4">{% include "partials/_field.html" with field=form.phone_number label="Phone number" %}</div>
+                <div class="col-12">{% include "partials/_field.html" with field=form.address label="Street address" required=True %}</div>
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.city label="City" required=True %}</div>
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.country label="Country" required=True %}</div>
+            </div></div>
+        </section>
+
+        <div class="form-actions mt-4">
+            <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-person-check"></i> Complete registration</button>
+        </div>
+    </form>
+
+    {% if not user.is_authenticated %}
+    <p class="text-muted mt-4">Already registered? <a href="{% url 'login' %}" class="fw-semibold">Sign in here</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

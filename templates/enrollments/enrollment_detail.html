@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Enrollment details{% endblock %}
+
+{% block content %}
+<ol class="crumbs">
+    <li><a href="{% url 'home' %}">Dashboard</a></li>
+    <li><a href="{% url 'enrollments:enrollment_list' %}">Enrollments</a></li>
+    <li aria-current="page">{{ enrollment.student.student_id }} · {{ enrollment.course.code }}</li>
+</ol>
+
+<div class="page-head">
+    <div>
+        <h1>Enrollment details</h1>
+        <p class="d-flex flex-wrap align-items-center gap-2">{% include "partials/_pill.html" with status=enrollment.status label=enrollment.get_status_display %}<span>{{ enrollment.course.code }} - {{ enrollment.course.title }}</span></p>
+    </div>
+    <div class="page-actions">
+        {% if user.is_staff %}
+        <a href="{% url 'enrollments:add_grade' enrollment.id %}" class="btn btn-primary"><i class="bi bi-pencil-square"></i> Add Grade</a>
+        <a href="{% url 'enrollments:enrollment_update' enrollment.id %}" class="btn btn-secondary"><i class="bi bi-pencil"></i> Edit</a>
+        <a href="{% url 'enrollments:enrollment_delete' enrollment.id %}" class="btn btn-outline-danger"><i class="bi bi-trash3"></i> Delete</a>
+        {% endif %}
+        <a href="{% url 'enrollments:enrollment_list' %}" class="btn btn-secondary">Back to list</a>
+    </div>
+</div>
+
+<div class="stack" style="max-width: 900px">
+    <section class="panel">
+        <div class="panel-head"><h2>Enrollment information</h2></div>
+        <dl class="kv panel-body">
+            <div><dt><strong>Student:</strong></dt><dd class="text-primary fw-semibold">{{ enrollment.student.khmer_name|default:enrollment.student.user.get_full_name }}</dd></div>
+            <div><dt><strong>Student ID:</strong></dt><dd class="mono">{{ enrollment.student.student_id }}</dd></div>
+            <div><dt><strong>Course:</strong></dt><dd>{{ enrollment.course.code }} - {{ enrollment.course.title }}</dd></div>
+            <div><dt><strong>Instructor:</strong></dt><dd>{{ enrollment.course.instructor.get_full_name|default:enrollment.course.instructor.username|default:"Unassigned" }}</dd></div>
+            <div><dt><strong>Enrollment Date:</strong></dt><dd>{{ enrollment.enrollment_date|date:"Y-m-d" }}</dd></div>
+            <div><dt><strong>Completion Date:</strong></dt><dd>{{ enrollment.completed_date|date:"Y-m-d"|default:"Not Completed" }}</dd></div>
+        </dl>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head"><h2>Grade information</h2></div>
+        <div class="panel-body">
+            <dl class="kv" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+                <div><dt><strong>Score:</strong></dt><dd class="font-display fs-4 fw-bold">{{ enrollment.score|default:"N/A" }}</dd></div>
+                <div><dt><strong>Grade:</strong></dt><dd>{% if enrollment.grade %}<span class="grade-chip">{{ enrollment.grade }}</span>{% else %}N/A{% endif %}</dd></div>
+                <div><dt><strong>Attendance:</strong></dt><dd class="font-display fs-4 fw-bold">{{ enrollment.attendance_percentage|default:"N/A" }}%</dd></div>
+            </dl>
+            <div class="meter mt-3" aria-label="Attendance"><span style="width: {{ enrollment.attendance_percentage|default:0|floatformat:0 }}%"></span></div>
+            {% if enrollment.notes %}
+            <div class="mt-3"><strong>Notes:</strong><p class="text-muted mb-0">{{ enrollment.notes }}</p></div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

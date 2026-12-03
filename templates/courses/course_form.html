@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{% if form.instance.pk %}Edit course{% else %}New course{% endif %}{% endblock %}
+
+{% block content %}
+<ol class="crumbs">
+    <li><a href="{% url 'home' %}">Dashboard</a></li>
+    <li><a href="{% url 'courses:course_list' %}">Courses</a></li>
+    <li aria-current="page">{% if form.instance.pk %}Edit{% else %}New{% endif %}</li>
+</ol>
+<div class="page-head"><h1>{% if form.instance.pk %}Edit Course{% else %}Add New Course{% endif %}</h1></div>
+
+<form method="post" novalidate style="max-width: 820px">
+    {% csrf_token %}
+    <section class="panel">
+        <div class="panel-body">
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row g-3">
+                <div class="col-md-4">{% include "partials/_field.html" with field=form.code %}</div>
+                <div class="col-md-8">{% include "partials/_field.html" with field=form.title %}</div>
+                <div class="col-12">{% include "partials/_field.html" with field=form.description %}</div>
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.instructor %}</div>
+                <div class="col-md-3">{% include "partials/_field.html" with field=form.credits %}</div>
+                <div class="col-md-3">{% include "partials/_field.html" with field=form.capacity %}</div>
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.level %}</div>
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.status %}</div>
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.start_date %}</div>
+                <div class="col-md-6">{% include "partials/_field.html" with field=form.end_date %}</div>
+            </div>
+        </div>
+    </section>
+    <div class="form-actions mt-4">
+        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check2-circle"></i> Save</button>
+        <a href="{% url 'courses:course_list' %}" class="btn btn-secondary btn-lg">Cancel</a>
+    </div>
+</form>
+{% endblock %}

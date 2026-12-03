@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+
+{% block body %}
+<div class="auth">
+    <aside class="auth-aside">
+        <a class="brand" href="{% url 'home' %}">
+            <span class="brand-mark">B</span>
+            <span class="brand-text"><strong>BBU Registrar</strong><span>Build Bright University</span></span>
+        </a>
+        <h2>ចូលប្រើប្រព័ន្ធគ្រប់គ្រងសិស្ស BBU</h2>
+        <p>Records, courses and grades for students, teachers and administrators, in one place.</p>
+    </aside>
+
+    <main class="auth-main" id="main">
+        <div class="auth-card">
+            <h1>Sign in</h1>
+            <p class="lead">Use your university account to continue.</p>
+
+            {% if form.errors %}
+            <div class="alert alert-danger d-flex align-items-center" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <div>Invalid username or password. Please try again.</div>
+            </div>
+            {% endif %}
+            {% if next %}
+                {% if user.is_authenticated %}
+                <div class="alert alert-warning" role="alert">Your account doesn't have access to this page. Please login with an authorized account.</div>
+                {% else %}
+                <div class="alert alert-info" role="alert">Please log in to view this page.</div>
+                {% endif %}
+            {% endif %}
+
+            <form method="post" action="{% url 'login' %}" id="loginForm">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+                <div class="mb-3">
+                    <label for="id_username" class="form-label">Username</label>
+                    <input type="text" name="username" autofocus autocapitalize="none" autocomplete="username" maxlength="150" required id="id_username" class="form-control" placeholder="Enter your username">
+                </div>
+                <div class="mb-4">
+                    <label for="id_password" class="form-label">Password</label>
+                    <input type="password" name="password" autocomplete="current-password" required id="id_password" class="form-control" placeholder="Enter your password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-box-arrow-in-right"></i> Sign in</button>
+            </form>
+
+            <p class="text-muted mt-3 mb-0">No account yet? <a href="{% url 'students:register' %}" class="fw-semibold">Register as a student</a></p>
+
+            {% if DEMO_MODE %}
+            <div class="demo-box mt-4 p-3">
+                <div class="fw-semibold mb-2" style="color:#6e4200"><i class="bi bi-key me-1"></i> គណនីសាកល្បង (Demo accounts)</div>
+                <div class="demo-pick"><div><strong>Admin</strong> <code>admin</code> / <code>admin123456</code><small>Full access, including Django Admin</small></div><button type="button" class="btn btn-secondary btn-sm" onclick="fillLogin('admin', 'admin123456')">Fill</button></div>
+                <div class="demo-pick"><div><strong>Teacher</strong> <code>teacher</code> / <code>teacher123456</code><small>Manage all students and enrollments</small></div><button type="button" class="btn btn-secondary btn-sm" onclick="fillLogin('teacher', 'teacher123456')">Fill</button></div>
+                <div class="demo-pick"><div><strong>Student</strong> <code>student</code> / <code>student123456</code><small>Own profile and transcript only</small></div><button type="button" class="btn btn-secondary btn-sm" onclick="fillLogin('student', 'student123456')">Fill</button></div>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</div>
+<script>
+function fillLogin(username, password) {
+    var u = document.getElementById('id_username');
+    var p = document.getElementById('id_password');
+    if (u && p) {
+        u.value = username;
+        p.value = password;
+        u.focus();
+    }
+}
+</script>
+{% endblock %}

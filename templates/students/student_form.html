@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{% if student %}Edit Student: {{ student.student_id }}{% else %}Add Student{% endif %}{% endblock %}
+
+{% block content %}
+<ol class="crumbs">
+    <li><a href="{% url 'home' %}">Dashboard</a></li>
+    <li><a href="{% url 'students:student_list' %}">Students</a></li>
+    {% if student %}
+    <li><a href="{% url 'students:student_detail' student.id %}">{{ student.student_id }}</a></li>
+    <li aria-current="page">Edit</li>
+    {% else %}
+    <li aria-current="page">Add new</li>
+    {% endif %}
+</ol>
+
+<div class="page-head">
+    <div>
+        <h1>{% if student %}Edit student profile{% else %}Add a student{% endif %}</h1>
+        <p>Update personal details and the linked user account.</p>
+    </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% if user_form and student_form %}
+            <section class="panel form-section">
+                <div class="panel-head"><div class="form-section-title"><i class="bi bi-person-lock"></i><h2>User account</h2></div></div>
+                <div class="panel-body">
+                    {% if user_form.non_field_errors %}<div class="alert alert-danger">{{ user_form.non_field_errors }}</div>{% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">{% include "partials/_field.html" with field=user_form.username label="Username" required=True %}</div>
+                        <div class="col-md-6">{% include "partials/_field.html" with field=user_form.email label="Email address" required=True %}</div>
+                        <div class="col-md-6">{% include "partials/_field.html" with field=user_form.first_name label="First name" %}</div>
+                        <div class="col-md-6">{% include "partials/_field.html" with field=user_form.last_name label="Last name" %}</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel form-section">
+                <div class="panel-head"><div class="form-section-title"><i class="bi bi-mortarboard"></i><h2>Academic and personal details</h2></div></div>
+                <div class="panel-body">
+                    {% if student_form.non_field_errors %}<div class="alert alert-danger">{{ student_form.non_field_errors }}</div>{% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">{% include "partials/_field.html" with field=student_form.student_id label="Student ID" required=True %}</div>
+                        <div class="col-md-6">{% include "partials/_field.html" with field=student_form.khmer_name label="ឈ្មោះខ្មែរ (Khmer name, primary)" %}</div>
+                        <div class="col-md-6">{% include "partials/_field.html" with field=student_form.date_of_birth label="Date of birth" required=True %}</div>
+                        <div class="col-md-6">{% include "partials/_field.html" with field=student_form.gender label="Gender" required=True %}</div>
+                        <div class="col-md-6">{% include "partials/_field.html" with field=student_form.phone_number label="Phone number" %}</div>
+                        <div class="col-md-6">{% include "partials/_field.html" with field=student_form.profile_picture label="Profile picture" %}</div>
+                        <div class="col-12">{% include "partials/_field.html" with field=student_form.address label="Address" required=True %}</div>
+                        <div class="col-md-6">{% include "partials/_field.html" with field=student_form.city label="City" required=True %}</div>
+                        <div class="col-md-6">{% include "partials/_field.html" with field=student_form.country label="Country" required=True %}</div>
+                    </div>
+                </div>
+            </section>
+            {% else %}
+            <section class="panel">
+                <div class="panel-head"><h2>Student form</h2></div>
+                <div class="panel-body">
+                    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                    <div class="stack">
+                        {% for field in form %}{% include "partials/_field.html" with field=field %}{% endfor %}
+                    </div>
+                </div>
+            </section>
+            {% endif %}
+
+            <div class="form-actions mt-4">
+                <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check2-circle"></i> Save changes</button>
+                {% if student %}<a href="{% url 'students:student_detail' student.id %}" class="btn btn-secondary btn-lg">Cancel</a>
+                {% else %}<a href="{% url 'students:student_list' %}" class="btn btn-secondary btn-lg">Cancel</a>{% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="stack">
+                {% if student %}
+                <section class="panel text-center">
+                    <div class="panel-body">
+                        <div class="d-flex justify-content-center mb-3">{% include "partials/_avatar.html" with student=student size="xl" %}</div>
+                        <h2 class="h5 mb-0 text-primary">{{ student.khmer_name|default:student.user.get_full_name }}</h2>
+                        {% if student.khmer_name and student.user.get_full_name %}<div class="text-muted small">{{ student.user.get_full_name }}</div>{% endif %}
+                        <div class="text-muted small mb-3 mono">{{ student.student_id }}</div>
+                        <div class="d-flex justify-content-center gap-2 mb-3">
+                            {% if student.is_active %}{% include "partials/_pill.html" with status="ACTIVE" label="Active" %}{% else %}{% include "partials/_pill.html" with status="INACTIVE" label="Inactive" %}{% endif %}
+                            <span class="gpa-chip">GPA {{ student.gpa }}</span>
+                        </div>
+                        <dl class="kv text-start" style="grid-template-columns:1fr">
+                            <div><dt><strong>Joined:</strong></dt><dd>{{ student.enrollment_date|date:"F d, Y" }}</dd></div>
+                            <div><dt><strong>Enrollments:</strong></dt><dd>{{ student.enrollments.count }} courses</dd></div>
+                            <div><dt><strong>Username:</strong></dt><dd>{{ student.user.username }}</dd></div>
+                        </dl>
+                    </div>
+                </section>
+                {% endif %}
+                <section class="panel">
+                    <div class="panel-body">
+                        <h2 class="h6"><i class="bi bi-lightbulb text-warning me-1"></i> Good to know</h2>
+                        <ul class="small text-muted ps-3 mb-0">
+                            <li>Fields marked * are required.</li>
+                            <li>The student ID must be unique across the university.</li>
+                            <li>Changing the email updates the account’s primary contact.</li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

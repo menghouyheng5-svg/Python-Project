@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+{# ============ Welcome ============ #}
+<section class="welcome">
+    <div style="position:relative;z-index:1">
+        {% if user.is_authenticated %}
+            <span class="role-chip">{{ role_label }}</span>
+            <h1>Welcome back, {{ user.get_full_name|default:user.username }}</h1>
+            <p>{% if user.is_staff %}{{ active_students }} active students are enrolled across {{ active_courses }} open courses. Here is where things stand today.{% elif my_student %}You are enrolled in {{ my_total }} course{{ my_total|pluralize }}. Your profile, grades and transcript are one click away.{% else %}Your account is not linked to a student profile yet.{% endif %}</p>
+        {% else %}
+            <span class="role-chip">Build Bright University</span>
+            <h1>ប្រព័ន្ធគ្រប់គ្រងនិស្សិត</h1>
+            <p>Student records, courses and grades in one place. Sign in to manage your studies, or register a new student account.</p>
+        {% endif %}
+    </div>
+    <div class="welcome-actions">
+        {% if not user.is_authenticated %}
+            <a href="{% url 'login' %}" class="btn btn-accent"><i class="bi bi-box-arrow-in-right"></i> Sign in</a>
+            <a href="{% url 'students:register' %}" class="btn btn-secondary"><i class="bi bi-person-plus"></i> Register</a>
+        {% elif user.is_staff %}
+            <a href="{% url 'enrollments:enrollment_create' %}" class="btn btn-accent"><i class="bi bi-plus-lg"></i> New enrollment</a>
+            <a href="{% url 'students:register' %}" class="btn btn-secondary"><i class="bi bi-person-plus"></i> Add student</a>
+        {% elif my_student %}
+            <a href="{% url 'enrollments:student_transcript' my_student.student_id %}" class="btn btn-accent"><i class="bi bi-file-earmark-text"></i> View transcript</a>
+            <a href="{% url 'students:student_detail' my_student.pk %}" class="btn btn-secondary"><i class="bi bi-person-badge"></i> My profile</a>
+        {% endif %}
+    </div>
+</section>
+
+{# ============ Numbers ============ #}
+{% if user.is_authenticated and not user.is_staff and my_student %}
+<section class="panel ledger" aria-label="My summary">
+    <a class="ledger-item" href="{% url 'enrollments:enrollment_list' %}"><span class="ledger-icon"><i class="bi bi-journal-bookmark"></i></span><div><div class="ledger-label">My courses</div><div class="ledger-value">{{ my_total }}</div><div class="ledger-sub">all enrollments</div></div></a>
+    <a class="ledger-item" href="{% url 'enrollments:enrollment_list' %}?status=ENROLLED"><span class="ledger-icon"><i class="bi bi-hourglass-split"></i></span><div><div class="ledger-label">In progress</div><div class="ledger-value">{{ my_active }}</div><div class="ledger-sub">currently enrolled</div></div></a>
+    <a class="ledger-item" href="{% url 'enrollments:enrollment_list' %}?status=COMPLETED"><span class="ledger-icon"><i class="bi bi-patch-check"></i></span><div><div class="ledger-label">Completed</div><div class="ledger-value">{{ my_completed }}</div><div class="ledger-sub">courses finished</div></div></a>
+    <a class="ledger-item" href="{% url 'enrollments:student_transcript' my_student.student_id %}"><span class="ledger-icon"><i class="bi bi-graph-up"></i></span><div><div class="ledger-label">Average score</div><div class="ledger-value">{{ my_average|default_if_none:"—"|floatformat:1 }}</div><div class="ledger-sub">GPA {{ my_student.gpa }}</div></div></a>
+</section>
+{% else %}
+<section class="panel ledger" aria-label="University summary">
+    <a class="ledger-item" href="{% if user.is_staff %}{% url 'students:student_list' %}{% elif my_student %}{% url 'students:student_detail' my_student.pk %}{% else %}{% url 'login' %}{% endif %}">
+        <span class="ledger-icon"><i class="bi bi-people"></i></span>
+        <div><div class="ledger-label">Students</div><div class="ledger-value">{{ total_students }}</div><div class="ledger-sub">{{ active_students }} active{% if inactive_students %} · {{ inactive_students }} inactive{% endif %}</div></div>
+    </a>
+    <a class="ledger-item" href="{% url 'courses:course_list' %}">
+        <span class="ledger-icon"><i class="bi bi-journal-bookmark"></i></span>
+        <div><div class="ledger-label">Courses</div><div class="ledger-value">{{ total_courses }}</div><div class="ledger-sub">{{ active_courses }} open for enrollment</div></div>
+    </a>
+    <a class="ledger-item" href="{% if user.is_authenticated %}{% url 'enrollments:enrollment_list' %}{% else %}{% url 'login' %}{% endif %}">
+        <span class="ledger-icon"><i class="bi bi-card-checklist"></i></span>
+        <div><div class="ledger-label">Enrollments</div><div class="ledger-value">{{ total_enrollments }}</div><div class="ledger-sub">{{ completed_enrollments }} completed</div></div>
+    </a>
+    <div class="ledger-item">
+        <span class="ledger-icon"><i class="bi bi-mortarboard"></i></span>
+        <div><div class="ledger-label">Average GPA</div><div class="ledger-value">{{ average_gpa|floatformat:2 }}</div><div class="ledger-sub">across active students</div></div>
+    </div>
+</section>
+{% endif %}
+
+{# ============ Detail grid ============ #}
+<div class="dash-grid">
+    <div class="stack">
+        {% if user.is_authenticated and user.is_staff %}
+        <section class="panel">
+            <div class="panel-head"><h2>Enrollment pipeline</h2><a href="{% url 'enrollments:enrollment_list' %}" class="btn btn-secondary btn-sm">All enrollments</a></div>
+            <div class="panel-body">
+                {% if total_enrollments %}
+                <div class="pipeline-bar" role="img" aria-label="Enrollments by status">
+                    {% for s in pipeline %}{% if s.count %}<span class="c-{{ s.code|lower }}" style="flex-grow: {{ s.count }}" title="{{ s.label }}: {{ s.count }}"></span>{% endif %}{% endfor %}
+                </div>
+                <div class="pipeline-legend">
+                    {% for s in pipeline %}
+                    <div><i class="swatch c-{{ s.code|lower }}"></i><span>{{ s.label }}</span><b>{{ s.count }}</b><small>{{ s.percent }}%</small></div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty"><i class="bi bi-card-checklist"></i><h3>No enrollments yet</h3><p class="mb-0">Create the first enrollment to see the pipeline fill in.</p></div>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+        <section class="panel panel-flush">
+            <div class="panel-head"><h2>{% if user.is_staff %}Latest enrollments{% else %}My recent courses{% endif %}</h2><a href="{% url 'enrollments:enrollment_list' %}" class="btn btn-secondary btn-sm">View all</a></div>
+            {% for e in recent_enrollments %}
+            <a class="feed-row" href="{% url 'enrollments:enrollment_detail' e.pk %}">
+                {% if user.is_staff %}{% include "partials/_avatar.html" with student=e.student size="sm" %}{% endif %}
+                <div class="grow">
+                    <strong>{% if user.is_staff %}{{ e.student.get_primary_name }}{% else %}{{ e.course.title }}{% endif %}</strong>
+                    <span>{% if user.is_staff %}{{ e.course.code }} · {{ e.course.title }}{% else %}{{ e.course.code }}{% endif %}</span>
+                </div>
+                {% include "partials/_pill.html" with status=e.status label=e.get_status_display %}
+            </a>
+            {% empty %}
+            <div class="empty"><i class="bi bi-inbox"></i><h3>Nothing here yet</h3><p class="mb-0">Enrollments will appear here as they are created.</p></div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        {% if not user.is_authenticated %}
+        <section class="panel">
+            <div class="panel-body">
+                <h2 class="h5">New to BBU?</h2>
+                <p class="text-muted mb-3">Students can register an account, browse the course catalogue and follow their grades online.</p>
+                <div class="form-actions p-0">
+                    <a href="{% url 'students:register' %}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Register as a student</a>
+                    <a href="{% url 'courses:course_list' %}" class="btn btn-secondary">Browse courses</a>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+
+    <div class="stack">
+        <section class="panel panel-flush">
+            <div class="panel-head"><h2>{% if user.is_authenticated %}Busiest courses{% else %}Open courses{% endif %}</h2><a href="{% url 'courses:course_list' %}" class="btn btn-secondary btn-sm">Catalogue</a></div>
+            {% for row in capacity_rows %}
+            <a class="capacity-row" href="{% url 'courses:course_detail' row.course.pk %}">
+                <span><strong>{{ row.course.code }}</strong> <span class="text-muted">{{ row.course.title }}</span></span>
+                <b>{{ row.enrolled }}/{{ row.course.capacity }}</b>
+                <div class="meter {% if row.is_full %}is-full{% endif %}" role="img" aria-label="{{ row.percent }}% full"><span style="width: {{ row.percent }}%"></span></div>
+            </a>
+            {% empty %}
+            <div class="empty"><i class="bi bi-journal"></i><h3>No active courses</h3></div>
+            {% endfor %}
+        </section>
+
+        {% if user.is_authenticated %}
+        <section class="panel panel-flush">
+            <div class="panel-head"><h2>Shortcuts</h2></div>
+            {% if user.is_staff %}
+                <a class="shortcut" href="{% url 'students:student_list' %}"><i class="bi bi-people"></i>Student directory<i class="bi bi-arrow-right"></i></a>
+                <a class="shortcut" href="{% url 'courses:course_create' %}"><i class="bi bi-journal-plus"></i>Create a course<i class="bi bi-arrow-right"></i></a>
+                <a class="shortcut" href="{% url 'enrollments:enrollment_create' %}"><i class="bi bi-card-checklist"></i>Enroll a student<i class="bi bi-arrow-right"></i></a>
+                <a class="shortcut" href="/admin/"><i class="bi bi-shield-lock"></i>Admin panel<i class="bi bi-arrow-right"></i></a>
+            {% elif my_student %}
+                <a class="shortcut" href="{% url 'students:student_update' my_student.pk %}"><i class="bi bi-pencil-square"></i>Edit my profile<i class="bi bi-arrow-right"></i></a>
+                <a class="shortcut" href="{% url 'enrollments:student_transcript' my_student.student_id %}"><i class="bi bi-file-earmark-text"></i>My transcript<i class="bi bi-arrow-right"></i></a>
+                <a class="shortcut" href="{% url 'courses:course_list' %}"><i class="bi bi-journal-bookmark"></i>Browse courses<i class="bi bi-arrow-right"></i></a>
+            {% endif %}
+        </section>
+        {% endif %}
+    </div>
+</div>
+
+{# ============ Demo accounts (switch off with DEMO_MODE=False) ============ #}
+{% if DEMO_MODE %}
+<details class="demo-box mt-4"{% if not user.is_authenticated %} open{% endif %}>
+    <summary><i class="bi bi-key"></i> គណនីសាកល្បងតាមតួនាទីទាំង ៣ (Demo test accounts for all 3 roles)<i class="bi bi-chevron-down chev"></i></summary>
+    <div class="demo-grid">
+        {% for account in test_accounts %}
+        <article class="demo-card">
+            <h3>{{ account.icon }} {{ account.role_title }}</h3>
+            <ul>{% for item in account.scope %}<li>{{ item }}</li>{% endfor %}</ul>
+            <div class="creds"><code>{{ account.username }}</code> / <code>{{ account.password }}</code></div>
+            <a href="{{ account.login_url }}" class="btn btn-secondary btn-sm">{{ account.button_text }}</a>
+        </article>
+        {% endfor %}
+    </div>
+</details>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ student.student_id }} · Student{% endblock %}
+
+{% block content %}
+<ol class="crumbs">
+    <li><a href="{% url 'home' %}">Dashboard</a></li>
+    {% if user.is_staff %}<li><a href="{% url 'students:student_list' %}">Students</a></li>{% endif %}
+    <li aria-current="page">{{ student.student_id }}</li>
+</ol>
+
+<section class="panel mb-4">
+    <div class="panel-body d-flex flex-wrap align-items-center gap-3">
+        {% include "partials/_avatar.html" with student=student size="lg" %}
+        <div class="me-auto" style="min-width:0">
+            <h1 class="h3 mb-0">{{ student.khmer_name|default:student.user.get_full_name }}</h1>
+            {% if student.khmer_name and student.user.get_full_name %}<div class="text-muted">{{ student.user.get_full_name }}</div>{% endif %}
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                <span class="mono fw-semibold">{{ student.student_id }}</span>
+                {% if student.is_active %}{% include "partials/_pill.html" with status="ACTIVE" label="Active" %}{% else %}{% include "partials/_pill.html" with status="INACTIVE" label="Inactive" %}{% endif %}
+                <span class="gpa-chip {% if student.gpa >= 3.5 %}gpa-high{% elif student.gpa >= 3.0 %}gpa-mid{% elif student.gpa < 2.0 %}gpa-low{% endif %}">GPA {{ student.gpa }}</span>
+            </div>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'enrollments:student_transcript' student.student_id %}" class="btn btn-primary"><i class="bi bi-file-earmark-text"></i> View transcript</a>
+            {% if user.is_staff or user == student.user %}<a href="{% url 'students:student_update' student.id %}" class="btn btn-secondary"><i class="bi bi-pencil"></i> Edit profile</a>{% endif %}
+            {% if user.is_staff %}<a href="{% url 'students:student_delete' student.id %}" class="btn btn-outline-danger"><i class="bi bi-trash3"></i> Delete</a>{% endif %}
+        </div>
+    </div>
+</section>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <section class="panel h-100">
+            <div class="panel-head"><h2>Identity</h2></div>
+            <dl class="kv panel-body">
+                <div><dt><strong>Khmer Name:</strong></dt><dd class="text-primary fw-semibold">{{ student.khmer_name|default:"—" }}</dd></div>
+                <div><dt><strong>English Name:</strong></dt><dd>{{ student.user.get_full_name|default:student.user.username }}</dd></div>
+                <div><dt><strong>Student ID:</strong></dt><dd class="mono">{{ student.student_id }}</dd></div>
+                <div><dt><strong>Gender:</strong></dt><dd>{{ student.get_gender_display }}</dd></div>
+                <div><dt><strong>Date of Birth:</strong></dt><dd>{{ student.date_of_birth }}</dd></div>
+                <div><dt><strong>Enrollment Date:</strong></dt><dd>{{ student.enrollment_date|date:"Y-m-d" }}</dd></div>
+            </dl>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="panel h-100">
+            <div class="panel-head"><h2>Contact and address</h2></div>
+            <dl class="kv panel-body">
+                <div><dt><strong>Email:</strong></dt><dd>{{ student.user.email|default:"—" }}</dd></div>
+                <div><dt><strong>Phone:</strong></dt><dd>{{ student.phone_number|default:"—" }}</dd></div>
+                <div class="wide"><dt><strong>Address:</strong></dt><dd>{{ student.address }}</dd></div>
+                <div><dt><strong>City:</strong></dt><dd>{{ student.city }}</dd></div>
+                <div><dt><strong>Country:</strong></dt><dd>{{ student.country }}</dd></div>
+            </dl>
+        </section>
+    </div>
+</div>
+
+<section class="panel panel-flush">
+    <div class="panel-head"><h2>Enrollments</h2><small>{{ student.enrollments.count }} course{{ student.enrollments.count|pluralize }}</small></div>
+    {% if student.enrollments.all %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Course Code &amp; Title</th><th class="ctr">Score</th><th class="ctr">Grade</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for enrollment in student.enrollments.all %}
+                <tr>
+                    <td><a class="cell-primary" href="{% url 'courses:course_detail' enrollment.course.pk %}">{{ enrollment.course.code }} - {{ enrollment.course.title }}</a></td>
+                    <td class="ctr mono">{{ enrollment.score|default:"—" }}</td>
+                    <td class="ctr">{% if enrollment.grade %}<span class="grade-chip">{{ enrollment.grade }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                    <td>{% include "partials/_pill.html" with status=enrollment.status label=enrollment.get_status_display %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty"><i class="bi bi-journal"></i><h3>No enrollments yet</h3><p class="mb-0">Courses this student joins will be listed here.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

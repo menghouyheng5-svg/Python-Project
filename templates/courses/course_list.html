@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Courses</h1>
+        <p>Browse the catalogue by code, title, level or status.</p>
+    </div>
+    {% if user.is_staff %}
+    <div class="page-actions">
+        <a href="{% url 'courses:course_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add New Course</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="panel panel-flush">
+    <form method="get" class="filter-bar">
+        <div class="grow">
+            <label class="form-label" for="{{ form.search.id_for_label }}">Search</label>
+            <div class="input-icon"><i class="bi bi-search"></i>{{ form.search }}</div>
+        </div>
+        <div><label class="form-label" for="{{ form.level.id_for_label }}">Level</label>{{ form.level }}</div>
+        <div><label class="form-label" for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}</div>
+        <div class="filter-btns">
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <a href="{% url 'courses:course_list' %}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    {% if courses %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr><th>Code</th><th>Title</th><th>Instructor</th><th class="ctr">Credits</th><th>Level</th><th>Status</th><th class="num">Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td><a class="cell-primary mono" href="{% url 'courses:course_detail' course.id %}">{{ course.code }}</a></td>
+                    <td>{{ course.title }}</td>
+                    <td>{{ course.instructor.get_full_name|default:course.instructor.username|default:"Unassigned" }}</td>
+                    <td class="ctr mono">{{ course.credits }}</td>
+                    <td>{{ course.get_level_display }}</td>
+                    <td>{% include "partials/_pill.html" with status=course.status label=course.get_status_display %}</td>
+                    <td class="num">
+                        <span class="row-actions">
+                            <a href="{% url 'courses:course_detail' course.id %}" class="btn btn-secondary btn-icon" title="View details" aria-label="View details"><i class="bi bi-eye"></i></a>
+                            {% if user.is_staff %}
+                            <a href="{% url 'courses:course_update' course.id %}" class="btn btn-secondary btn-icon" title="Edit course" aria-label="Edit course"><i class="bi bi-pencil"></i></a>
+                            <a href="{% url 'courses:course_delete' course.id %}" class="btn btn-secondary btn-icon is-danger" title="Delete course" aria-label="Delete course"><i class="bi bi-trash3"></i></a>
+                            {% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if is_paginated %}{% include "partials/_pagination.html" with page_obj=page_obj noun="courses" %}{% endif %}
+    {% else %}
+    <div class="empty"><i class="bi bi-journal-x"></i><h3>No courses found</h3><p class="mb-0">Try clearing the filters or searching for a different code.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

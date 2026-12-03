@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Students{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Students <span class="text-muted fw-normal">/ បញ្ជីឈ្មោះនិស្សិត</span></h1>
+        <p>Manage registered students, view transcripts and follow academic performance.</p>
+    </div>
+    {% if user.is_staff %}
+    <div class="page-actions">
+        <a href="{% url 'students:register' %}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Add student</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="panel panel-flush">
+    <form method="get" class="filter-bar">
+        <div class="grow">
+            <label class="form-label" for="student-search">Search</label>
+            <div class="input-icon">
+                <i class="bi bi-search"></i>
+                <input type="text" id="student-search" name="q" class="form-control" placeholder="Student ID, Khmer name, Latin name or email" value="{{ search_query }}">
+            </div>
+        </div>
+        <div class="filter-btns">
+            <button class="btn btn-primary" type="submit">Search</button>
+            {% if search_query %}<a href="{% url 'students:student_list' %}" class="btn btn-secondary">Clear</a>{% endif %}
+        </div>
+    </form>
+
+    {% if students %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="ctr" style="width:60px">#</th>
+                    <th style="width:70px">Photo</th>
+                    <th>Student ID</th>
+                    <th>Khmer Name</th>
+                    <th>English Name</th>
+                    <th>City</th>
+                    <th class="ctr">GPA</th>
+                    <th class="ctr">Status</th>
+                    <th class="num">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td class="ctr text-muted mono">{% if page_obj %}{{ page_obj.start_index|add:forloop.counter0 }}{% else %}{{ forloop.counter }}{% endif %}</td>
+                    <td><a href="{% url 'students:student_detail' student.pk %}">{% include "partials/_avatar.html" with student=student %}</a></td>
+                    <td class="nowrap"><a class="cell-primary mono" href="{% url 'students:student_detail' student.pk %}">{{ student.student_id }}</a></td>
+                    <td><strong class="text-primary">{{ student.khmer_name|default:student.user.get_full_name }}</strong></td>
+                    <td>{{ student.user.get_full_name|default:student.user.username }}{% if student.user.email %}<span class="cell-sub cell-clip" title="{{ student.user.email }}">{{ student.user.email }}</span>{% endif %}</td>
+                    <td class="small">{{ student.city }}</td>
+                    <td class="ctr"><span class="gpa-chip {% if student.gpa >= 3.5 %}gpa-high{% elif student.gpa >= 3.0 %}gpa-mid{% elif student.gpa < 2.0 %}gpa-low{% endif %}">{{ student.gpa }}</span></td>
+                    <td class="ctr">{% if student.is_active %}{% include "partials/_pill.html" with status="ACTIVE" label="Active" %}{% else %}{% include "partials/_pill.html" with status="INACTIVE" label="Inactive" %}{% endif %}</td>
+                    <td class="num">
+                        <span class="row-actions">
+                            <a href="{% url 'students:student_detail' student.pk %}" class="btn btn-secondary btn-icon" title="View student" aria-label="View student"><i class="bi bi-eye"></i></a>
+                            {% if user.is_staff or user == student.user %}<a href="{% url 'students:student_update' student.pk %}" class="btn btn-secondary btn-icon" title="Edit student" aria-label="Edit student"><i class="bi bi-pencil"></i></a>{% endif %}
+                            {% if user.is_staff %}<a href="{% url 'students:student_delete' student.pk %}" class="btn btn-secondary btn-icon is-danger" title="Delete student" aria-label="Delete student"><i class="bi bi-trash3"></i></a>{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "partials/_pagination.html" with page_obj=page_obj noun="students" %}
+    {% else %}
+    <div class="empty">
+        <i class="bi bi-people"></i>
+        <h3>No students found</h3>
+        <p>{% if search_query %}Nothing matches “{{ search_query }}”. Try a different name or ID.{% else %}Register the first student to get started.{% endif %}</p>
+        <a href="{% url 'students:register' %}" class="btn btn-primary">Register a student</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

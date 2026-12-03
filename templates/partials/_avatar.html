@@ -1,0 +1,2 @@
+{# args: student, size ("sm" | "lg" | "xl" | omit for default) #}
+{% if student.profile_picture %}<img class="avatar {% if size %}avatar-{{ size }}{% endif %}" src="{{ student.profile_picture.url }}" alt="{{ student.get_primary_name }}">{% else %}<span class="avatar {% if size %}avatar-{{ size }}{% endif %}" aria-hidden="true">{{ student.khmer_name|slice:":1"|default:student.user.first_name|slice:":1"|default:student.user.username|slice:":1"|upper }}</span>{% endif %}

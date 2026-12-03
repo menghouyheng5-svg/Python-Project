@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Enrollments{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Enrollments</h1>
+        <p>{% if user.is_staff %}Every student–course registration, with scores and status.{% else %}Your course registrations, scores and status.{% endif %}</p>
+    </div>
+    {% if user.is_staff %}
+    <div class="page-actions">
+        <a href="{% url 'enrollments:enrollment_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add New Enrollment</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="panel panel-flush">
+    <form method="get" class="filter-bar">
+        {% if user.is_staff %}
+        <div><label class="form-label" for="{{ form.student.id_for_label }}">Student ID</label>{{ form.student }}</div>
+        {% endif %}
+        <div><label class="form-label" for="{{ form.course.id_for_label }}">Course code</label>{{ form.course }}</div>
+        <div><label class="form-label" for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}</div>
+        <div class="filter-btns">
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <a href="{% url 'enrollments:enrollment_list' %}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    {% if enrollments %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    {% if user.is_staff %}<th>Student</th>{% endif %}
+                    <th>Course</th><th class="ctr">Score</th><th class="ctr">Grade</th><th>Status</th><th>Enrolled on</th><th class="num">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enrollment in enrollments %}
+                <tr>
+                    {% if user.is_staff %}
+                    <td>
+                        <div class="person">
+                            {% include "partials/_avatar.html" with student=enrollment.student size="sm" %}
+                            <div>
+                                <strong class="text-primary">{{ enrollment.student.khmer_name|default:enrollment.student.user.get_full_name }}</strong>
+                                {% if enrollment.student.khmer_name and enrollment.student.user.get_full_name %}<span class="cell-sub">{{ enrollment.student.user.get_full_name }}</span>{% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    {% endif %}
+                    <td><a class="cell-primary mono" href="{% url 'courses:course_detail' enrollment.course.pk %}">{{ enrollment.course.code }}</a><span class="cell-sub">{{ enrollment.course.title|truncatechars:42 }}</span></td>
+                    <td class="ctr mono">{{ enrollment.score|default:"N/A" }}</td>
+                    <td class="ctr">{% if enrollment.grade %}<span class="grade-chip">{{ enrollment.grade }}</span>{% else %}<span class="text-muted">N/A</span>{% endif %}</td>
+                    <td>{% include "partials/_pill.html" with status=enrollment.status label=enrollment.get_status_display %}</td>
+                    <td class="mono">{{ enrollment.enrollment_date|date:"Y-m-d" }}</td>
+                    <td class="num">
+                        <span class="row-actions">
+                            <a href="{% url 'enrollments:enrollment_detail' enrollment.id %}" class="btn btn-secondary btn-icon" title="View enrollment" aria-label="View enrollment"><i class="bi bi-eye"></i></a>
+                            {% if user.is_staff %}
+                            <a href="{% url 'enrollments:add_grade' enrollment.id %}" class="btn btn-secondary btn-icon" title="Add grade" aria-label="Add grade"><i class="bi bi-pencil-square"></i></a>
+                            <a href="{% url 'enrollments:enrollment_delete' enrollment.id %}" class="btn btn-secondary btn-icon is-danger" title="Delete enrollment" aria-label="Delete enrollment"><i class="bi bi-trash3"></i></a>
+                            {% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if is_paginated %}{% include "partials/_pagination.html" with page_obj=page_obj noun="enrollments" %}{% endif %}
+    {% else %}
+    <div class="empty"><i class="bi bi-card-checklist"></i><h3>No enrollments found</h3><p class="mb-0">Try clearing the filters{% if user.is_staff %} or add a new enrollment{% endif %}.</p></div>
+    {% endif %}
+</div>
+{% endblock %}
